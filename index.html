@@ -20,8 +20,12 @@ window.__SNAP__ = {"/api/status": {"chain_id": "13th-chamber-powq-1", "height": 
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), TIMEOUT);
     return real.call(window, LIVE + path, {signal: ctl.signal, headers: {"Accept":"application/json"}})
-      .then(r => { clearTimeout(timer); return r.ok ? r : fromSnap(); })
-      .catch(() => { clearTimeout(timer); return fromSnap(); });
+      .then(r => { clearTimeout(timer);
+        if (r.ok) { document.documentElement.dataset.source = "live";
+                    document.title = "13th Chamber Chain · live node"; return r; }
+        document.documentElement.dataset.source = "snapshot"; return fromSnap(); })
+      .catch(() => { clearTimeout(timer);
+        document.documentElement.dataset.source = "snapshot"; return fromSnap(); });
   };
 })();
 </script>
@@ -189,7 +193,7 @@ window.__SNAP__ = {"/api/status": {"chain_id": "13th-chamber-powq-1", "height": 
     On Solana, canonical QSAM is Token-2022 mint 48YZxAUXFcEG14kEWHyBBaEx1gabprkXxQsz2ViuPZPN:
     6 decimals, fixed supply of 1,000,000,000, mint and freeze authority revoked, metadata locked.
     5nHg43TTkmCafvUPpjnvu57hWMRXUheN3CFdDuzdQM9x is the legacy, non-canonical token.
-    Chain signatures use Ed25519; post-quantum wallet protection is on the roadmap.
+    Chain signatures are Ed25519 by default; a transaction may also carry a Winternitz signature over SHA-256 (hybrid: the pq signature covers the Ed25519 one), which the chain verifies on admission and again on every block, refusing a forged signature, a tampered amount or a replayed key. /api/verify reports the result.
   </div>
 </div>
 
